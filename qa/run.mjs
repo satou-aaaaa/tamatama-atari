@@ -558,10 +558,8 @@ try {
   await checkTransfer({ browser, url, game: "tamatama-atari", sample, check, open: async (pg) => { await firstClose(pg); } });
 } catch (e) { check("引き継ぎの検査が最後まで動く", false, e.message.split("\n")[0]); }
 // 共通部品 game-core の画面の動き（感想のリンク・はじめての練習と吹き出し・遊び方のボタン・不具合の帯。shared-workflows template/qa/core-check.mjs。PR #1 の CodeRabbit）
-// はじめての案内の吹き出しの検査は飛ばす（first: false）：このゲームの2つ目の吹き出しは「.verdict を待つ」段で、待つあいだ吹き出しは隠れるが
-// 「やってみる」のボタンに hidden が付かず、core-check が見えないボタンを30秒押しに行って止まる（ひな形 core-check の直しは shared-workflows で）。
-// はじめての案内は、このファイルの上の検査（はじめて開くと出る・← で戻ると終わる）で見る
-try { await checkCore({ browser, url, check, first: false }); } catch (e) { check("game-core の検査が最後まで動く", false, String(e).split("\n")[0]); }
+// はじめての案内の吹き出しも見る。前は first: false で飛ばしていた（隠れた吹き出しの「やってみる」を押しに行って止まった。core-check で直った。shared-workflows incidents/2026-11-27-core-check-hidden-coach-button.md）
+try { await checkCore({ browser, url, check }); } catch (e) { check("game-core の検査が最後まで動く", false, String(e).split("\n")[0]); }
 await browser.close();
 server.close();
 check("画面のエラーが無い", errors.length === 0, errors.slice(0, 3).join(" | "));
