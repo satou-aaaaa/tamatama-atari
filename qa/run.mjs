@@ -561,7 +561,7 @@ try {
 // はじめての案内の吹き出しの検査は飛ばす（first: false）：このゲームの2つ目の吹き出しは「.verdict を待つ」段で、待つあいだ吹き出しは隠れるが
 // 「やってみる」のボタンに hidden が付かず、core-check が見えないボタンを30秒押しに行って止まる（ひな形 core-check の直しは shared-workflows で）。
 // はじめての案内は、このファイルの上の検査（はじめて開くと出る・← で戻ると終わる）で見る
-try { await checkCore({ browser, url, check, first: false }); } catch (e) { check("game-core の検査が最後まで動く", false, String(e).split("\n")[0]); }
+try { await checkCore({ browser, url, check }); } catch (e) { check("game-core の検査が最後まで動く", false, String(e).split("\n")[0]); }
 await browser.close();
 server.close();
 check("画面のエラーが無い", errors.length === 0, errors.slice(0, 3).join(" | "));
