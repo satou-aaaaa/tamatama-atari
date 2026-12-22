@@ -31,7 +31,11 @@ const TB = {
   tomatta: [...GE, "russell"], hitsuji: [...GE, "sep"], kagero: [...GE, "sep"], wasure: [...GE, "gettier"], kakari: [...GE, "gettier"], tomete: [...GE, "gettier"],
   eigyo: [...KN, "sep"], susumu: [...MI, "sep"], tenki: [...GU, "sep"],
   daitai: [...KN, "sep"], koware: [...GE, "sep"], sokkuri: [...GE, "sep"], rokuon: [...GE, "sep"], tomodachi: [...KN, "sep"], jodan: [...GE, "sep"], yume: [...GU, "sep"], yoho: [...MI, "sep"], naoshita: [...KN, "sep"],
+  // 2026-12-24 から出す種類（since）
+  kyushoku: [...KN, "sep"], denwa: [...KN, "sep"], kanban: [...MI, "sep"], taijuukei: [...KN, "sep"], michijirube: [...KN, "sep"], furuichizu: [...MI, "sep"],
 };
+// 2026-12-24 からの札の言葉（VERD2）を、表の言葉（VERD）へ戻して比べる
+const normAns = (x) => (G.VERD2.includes(x) ? G.VERD[G.VERD2.indexOf(x)] : x);
 // 説明に出す言葉（答えごと）
 const WHY_WORD = { "知っていた": "「知っていた」", "たまたま当たった": "", "外れていた": "「外れていた」" };
 {
@@ -40,12 +44,12 @@ const WHY_WORD = { "知っていた": "「知っていた」", "たまたま当�
     seen[k.id] = new Set();
     for (let s = 0; s < N; s++) {
       const P = G.make(`${k.id}|qa${s}`), why = [];
-      if (JSON.stringify(P.opts) !== JSON.stringify(G.VERD) || !P.opts.includes(P.ans)) why.push("選び肢が3つ（いつもの順）でない・答えを含まない");
+      if (JSON.stringify(P.opts) !== JSON.stringify(G.VERD2) || !P.opts.includes(P.ans)) why.push("選び肢が3つ（いつもの順）でない・答えを含まない");
       if ([P.q, P.media, ...P.opts].some((x) => typeof x !== "string" || !x || /undefined|NaN|null|\$\{|＃/.test(x))) why.push("中身が空・＃が残る");
       const t = TB[k.id];
       if (!t) why.push("答えの表に無い種類");
       else {
-        if (P.ans !== t[0]) why.push("答えが表とちがう");
+        if (normAns(P.ans) !== t[0]) why.push("答えが表とちがう");
         if (JSON.stringify(P.cards) !== JSON.stringify(t[1])) why.push("札が表とちがう");
         if (P.grp !== t[2]) why.push("2段目が表とちがう");
         if (k.src.length !== 1 || k.src[0] !== t[3]) why.push("出典が表とちがう");
@@ -62,7 +66,7 @@ const WHY_WORD = { "知っていた": "「知っていた」", "たまたま当�
   check(`問題：${G.KINDS.length}種類×${N}問で、選び肢3つ・答えと3つの札と2段目が表どおり・話に答えの言葉が出ない・出典がある`, Object.keys(bad).length === 0, JSON.stringify(bad));
   const total = Object.values(seen).reduce((a, s) => a + s.size, 0), few = G.KINDS.filter((k) => seen[k.id].size < 12).map((k) => `${k.id}:${seen[k.id].size}`);
   check("問題の数：全部で300通り以上・どの種類も12通り以上（好きなだけ遊んでも同じ問題が続かない。game-dev.md F6）", total >= 300 && few.length === 0, `${total}通り ${few.join(",")}`);
-  check("問題：種類は24（やさしい6・ふつう9・むずかしい9）・表の種類と同じ", G.KINDS.length === 24 && [0, 1, 2].map((l) => G.kindsOf(l).length).join() === "6,9,9" && Object.keys(TB).length === 24);
+  check("問題：種類は30（やさしい6・ふつう12・むずかしい12。うち6つは12-24から）・表の種類と同じ", G.KINDS.length === 30 && [0, 1, 2].map((l) => G.kindsOf(l).length).join() === "6,12,12" && Object.keys(TB).length === 30 && G.KINDS.filter((k) => !k.since).length === 24);
   check("答えは3つ（知っていた・たまたま当たった・外れていた）とも、どの難しさにも出る", [0, 1, 2].every((l) => G.VERD.every((v) => G.KINDS.some((k) => k.lv === l && k.ans === v))));
   check("たまたま当たったの話は、理由が欠けた話（当てずっぽう）と運が欠けた話（ゲティアの形）の両方が、ふつうとむずかしいにある（やさしいは当てずっぽうだけ）", G.KINDS.filter((k) => k.lv === 0 && k.grp === "un").length === 0 && [1, 2].every((l) => ["ri", "un"].every((g) => G.KINDS.some((k) => k.lv === l && k.grp === g))));
   const longWhy = [], longLook = [], longQ = [];
